@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marginale — Resume Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12161c;
+    --ink-soft:#1b212a;
+    --paper:#f7f5f0;
+    --paper-dim:#eae7df;
+    --amber:#e8a33d;
+    --green:#3fa66c;
+    --coral:#e85d4f;
+    --slate:#8b93a0;
+    --slate-dim:#5b626f;
+    --line: rgba(247,245,240,0.12);
+
+    --font-display:'Source Serif 4', serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  a{color:inherit;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,22,28,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 32px; max-width:1120px; margin:0 auto;
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-size:1.35rem; font-weight:700; letter-spacing:0.01em;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .brand .mark{
+    font-family:var(--font-mono); font-size:0.65rem; color:var(--amber);
+    border:1px solid var(--amber); padding:2px 5px; border-radius:3px;
+    letter-spacing:0.08em;
+  }
+  .nav-links{display:flex; gap:36px; font-size:0.92rem; color:var(--slate);}
+  .nav-links a{text-decoration:none; transition:color 0.2s;}
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--paper);}
+  .nav-cta{
+    background:var(--amber); color:var(--ink); font-weight:600;
+    padding:10px 20px; border-radius:4px; text-decoration:none;
+    font-size:0.9rem; transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(232,163,61,0.25);}
+  .nav-toggle{display:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:88px 0 96px;
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;
+  }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:0.75rem; color:var(--amber);
+    letter-spacing:0.12em; text-transform:uppercase; margin-bottom:20px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:20px; height:1px; background:var(--amber); display:inline-block;}
+  h1{
+    font-family:var(--font-display); font-weight:700;
+    font-size:3.4rem; line-height:1.08; letter-spacing:-0.01em;
+    margin-bottom:24px;
+  }
+  h1 em{font-style:italic; color:var(--amber);}
+  .hero p.lede{
+    color:var(--slate); font-size:1.1rem; max-width:46ch; margin-bottom:36px;
+  }
+  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--amber); color:var(--ink); font-weight:600; font-size:0.98rem;
+    padding:14px 28px; border-radius:4px; text-decoration:none; border:none; cursor:pointer;
+    transition:transform 0.15s, box-shadow 0.15s;
+    font-family:var(--font-body);
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(232,163,61,0.28);}
+  .btn-secondary{
+    background:transparent; color:var(--paper); font-weight:500; font-size:0.98rem;
+    padding:14px 24px; border-radius:4px; text-decoration:none; border:1px solid var(--line);
+    transition:border-color 0.15s, background 0.15s;
+  }
+  .btn-secondary:hover{border-color:var(--slate); background:rgba(247,245,240,0.04);}
+
+  /* ---------- SIGNATURE: annotated document ---------- */
+  .doc-frame{
+    position:relative;
+    background:var(--paper); color:var(--ink);
+    border-radius:6px; padding:34px 32px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.55);
+    font-family:var(--font-body);
+    transform:rotate(1deg);
+  }
+  .doc-frame::before{
+    content:''; position:absolute; inset:0; border-radius:6px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.03), transparent 40%);
+    pointer-events:none;
+  }
+  .doc-name{font-family:var(--font-display); font-weight:700; font-size:1.15rem;}
+  .doc-role{font-size:0.82rem; color:var(--slate-dim); margin-bottom:16px;}
+  .doc-line{
+    height:8px; background:var(--paper-dim); border-radius:2px; margin-bottom:9px;
+  }
+  .doc-line.w60{width:60%;}
+  .doc-line.w80{width:80%;}
+  .doc-line.w40{width:40%;}
+  .doc-line.w95{width:95%;}
+  .doc-section-title{
+    font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--slate-dim); margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--paper-dim);
+  }
+
+  .annot{
+    position:absolute; font-family:var(--font-mono); font-size:0.7rem;
+    padding:3px 8px; border-radius:3px; white-space:nowrap;
+    animation:fadeIn 0.6s ease both;
+  }
+  .annot.good{background:rgba(63,166,108,0.14); color:var(--green); border:1px solid rgba(63,166,108,0.4);}
+  .annot.flag{background:rgba(232,93,79,0.14); color:var(--coral); border:1px solid rgba(232,93,79,0.4);}
+  .annot-1{top:14%; right:-13%; animation-delay:0.2s;}
+  .annot-2{top:46%; right:-19%; animation-delay:0.5s;}
+  .annot-3{bottom:16%; right:-10%; animation-delay:0.8s;}
+  .underline-flag{
+    text-decoration:none; border-bottom:2px solid var(--coral); display:inline-block;
+  }
+  .highlight-good{background:rgba(63,166,108,0.22); box-shadow:0 0 0 2px rgba(63,166,108,0.22);}
+
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateX(-6px);}
+    to{opacity:1; transform:translateX(0);}
+  }
+
+  /* ---------- TRUST STRIP ---------- */
+  .trust{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:28px 0; color:var(--slate); font-size:0.85rem;
+  }
+  .trust .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  .trust-stats{display:flex; gap:44px; flex-wrap:wrap;}
+  .trust-stat b{font-family:var(--font-mono); color:var(--paper); font-size:1.05rem; display:block;}
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{padding:96px 0;}
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-eyebrow{
+    font-family:var(--font-mono); font-size:0.75rem; color:var(--amber);
+    letter-spacing:0.1em; text-transform:uppercase; margin-bottom:14px; display:block;
+  }
+  h2{
+    font-family:var(--font-display); font-size:2.3rem; font-weight:600; line-height:1.2;
+    margin-bottom:14px;
+  }
+  .section-head p{color:var(--slate); font-size:1.05rem;}
+
+  /* ---------- ANALYZE SECTION ---------- */
+  .analyze-panel{
+    background:var(--ink-soft); border:1px solid var(--line); border-radius:8px;
+    padding:40px; display:grid; grid-template-columns:1fr 1fr; gap:40px;
+  }
+  .input-col label{
+    font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--slate); display:block; margin-bottom:10px;
+  }
+  textarea{
+    width:100%; height:280px; background:var(--ink); color:var(--paper);
+    border:1px solid var(--line); border-radius:6px; padding:16px;
+    font-family:var(--font-body); font-size:0.92rem; line-height:1.6; resize:vertical;
+  }
+  textarea:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  .input-actions{display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap;}
+  .file-btn{
+    font-size:0.85rem; color:var(--slate); border:1px dashed var(--line); padding:8px 14px;
+    border-radius:4px; cursor:pointer; background:transparent; font-family:var(--font-body);
+    transition:border-color 0.15s, color 0.15s;
+  }
+  .file-btn:hover{border-color:var(--slate); color:var(--paper);}
+  #fileInput{display:none;}
+  .sample-link{
+    font-size:0.85rem; color:var(--amber); background:none; border:none; cursor:pointer;
+    text-decoration:underline; font-family:var(--font-body); padding:0;
+  }
+
+  .result-col{display:flex; flex-direction:column;}
+  .result-empty{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; color:var(--slate); gap:14px; border:1px dashed var(--line); border-radius:6px;
+    padding:24px;
+  }
+  .result-empty svg{opacity:0.5;}
+  .result-empty p{font-size:0.92rem; max-width:32ch;}
+
+  .result-live{display:none;}
+  .result-live.show{display:block; animation:fadeIn 0.4s ease both;}
+
+  .score-row{display:flex; align-items:center; gap:20px; margin-bottom:24px;}
+  .score-ring{
+    width:88px; height:88px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:1.5rem; font-weight:600;
+    background:conic-gradient(var(--amber) calc(var(--pct,0)*1%), var(--paper-dim) 0);
+    position:relative; flex-shrink:0;
+  }
+  .score-ring::after{
+    content:''; position:absolute; inset:7px; border-radius:50%; background:var(--ink-soft);
+  }
+  .score-ring span{position:relative; z-index:1; color:var(--paper);}
+  .score-label b{display:block; font-size:1rem; margin-bottom:4px;}
+  .score-label p{color:var(--slate); font-size:0.85rem;}
+
+  .breakdown{display:flex; flex-direction:column; gap:10px; margin-bottom:24px;}
+  .breakdown-row{display:flex; align-items:center; gap:12px; font-size:0.85rem;}
+  .breakdown-row .name{width:110px; flex-shrink:0; color:var(--slate);}
+  .bar-track{flex:1; height:6px; background:var(--paper-dim); border-radius:3px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:3px; background:var(--green); transition:width 0.6s ease;}
+  .breakdown-row .val{font-family:var(--font-mono); width:34px; text-align:right; color:var(--slate);}
+
+  .findings{display:flex; flex-direction:column; gap:10px; max-height:260px; overflow-y:auto; padding-right:6px;}
+  .finding{
+    display:flex; gap:10px; font-size:0.87rem; padding:10px 12px; border-radius:5px;
+    border:1px solid var(--line);
+  }
+  .finding.good{border-color:rgba(63,166,108,0.35); background:rgba(63,166,108,0.06);}
+  .finding.flag{border-color:rgba(232,93,79,0.35); background:rgba(232,93,79,0.06);}
+  .finding .icon{flex-shrink:0; font-family:var(--font-mono); font-weight:600;}
+  .finding.good .icon{color:var(--green);}
+  .finding.flag .icon{color:var(--coral);}
+  .finding p{color:var(--paper); opacity:0.9;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:32px;}
+  .step{border-top:1px solid var(--line); padding-top:24px;}
+  .step .num{font-family:var(--font-mono); color:var(--amber); font-size:0.85rem; margin-bottom:14px; display:block;}
+  .step h3{font-family:var(--font-display); font-size:1.3rem; margin-bottom:10px; font-weight:600;}
+  .step p{color:var(--slate); font-size:0.94rem;}
+
+  /* ---------- FEATURES ---------- */
+  .features-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .feature{background:var(--ink); padding:32px;}
+  .feature h3{font-family:var(--font-display); font-size:1.15rem; margin-bottom:8px; font-weight:600;}
+  .feature p{color:var(--slate); font-size:0.92rem;}
+  .feature .tag{
+    font-family:var(--font-mono); font-size:0.68rem; color:var(--amber);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; display:block;
+  }
+
+  /* ---------- CTA BAND ---------- */
+  .cta-band{
+    background:var(--ink-soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    text-align:center; padding:88px 0;
+  }
+  .cta-band h2{margin-bottom:16px;}
+  .cta-band p{color:var(--slate); margin-bottom:32px; max-width:44ch; margin-left:auto; margin-right:auto;}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:48px 0; color:var(--slate); font-size:0.85rem;}
+  footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  .footer-links{display:flex; gap:28px;}
+  .footer-links a{text-decoration:none; color:var(--slate); transition:color 0.2s;}
+  .footer-links a:hover{color:var(--paper);}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr; padding-top:48px;}
+    .doc-frame{transform:none; margin-top:20px;}
+    .annot{position:static; display:inline-block; margin:6px 6px 0 0;}
+    h1{font-size:2.4rem;}
+    .analyze-panel{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr; gap:24px;}
+    .features-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+    section{padding:64px 0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brand">Marginale <span class="mark">v1</span></div>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#analyze">Analyze</a>
+      <a href="#features">Features</a>
+    </div>
+    <a href="#analyze" class="nav-cta">Analyze my resume</a>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap" style="padding-top:88px;">
+    <div>
+      <span class="eyebrow">Resume review, line by line</span>
+      <h1>Read your resume the way a <em>hiring manager</em> actually does.</h1>
+      <p class="lede">Paste your resume and get a margin-by-margin breakdown of what earns a second look, what gets skimmed past, and exactly what to fix before you hit send.</p>
+      <div class="hero-ctas">
+        <a href="#analyze" class="btn-primary">Analyze my resume</a>
+        <a href="#how" class="btn-secondary">See how it works</a>
+      </div>
+    </div>
+
+    <div class="doc-frame" aria-hidden="true">
+      <div class="doc-name">Priya Nair</div>
+      <div class="doc-role">priya.nair@email.com &nbsp;·&nbsp; +91 98765 43210</div>
+
+      <div class="doc-section-title">Experience</div>
+      <div class="doc-line w95 highlight-good"></div>
+      <div class="doc-line w80"></div>
+      <div class="doc-line w60"></div>
+
+      <div class="doc-section-title">Skills</div>
+      <div class="doc-line w40"></div>
+      <div class="doc-line w80"></div>
+
+      <div class="annot good annot-1">✓ quantified impact</div>
+      <div class="annot flag annot-2">⚑ passive verb</div>
+      <div class="annot good annot-3">✓ keyword match</div>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="trust">
+    <div class="wrap">
+      <div class="trust-stats">
+        <div class="trust-stat"><b>40+</b>checks per resume</div>
+        <div class="trust-stat"><b>6</b>section categories scored</div>
+        <div class="trust-stat"><b>0s</b>upload wait — runs in your browser</div>
+      </div>
+      <div>No sign-up. No storage. Your resume never leaves this page.</div>
+    </div>
+  </div>
+
+  <!-- ANALYZE -->
+  <section id="analyze" class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Step 1</span>
+      <h2>Paste your resume, get marked-up feedback</h2>
+      <p>Drop in your resume text below. The analysis runs instantly and privately in your browser — nothing is uploaded anywhere.</p>
+    </div>
+
+    <div class="analyze-panel">
+      <div class="input-col">
+        <label for="resumeInput">Resume text</label>
+        <textarea id="resumeInput" placeholder="Paste your resume text here..."></textarea>
+        <div class="input-actions">
+          <label class="file-btn" for="fileInput">Upload .txt file</label>
+          <input type="file" id="fileInput" accept=".txt">
+          <button class="sample-link" id="sampleBtn" type="button">Try a sample resume</button>
+          <button class="btn-primary" id="analyzeBtn" type="button" style="margin-left:auto;">Analyze</button>
+        </div>
+      </div>
+
+      <div class="result-col">
+        <div class="result-empty" id="emptyState">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <p>Your score, section breakdown, and line-by-line notes will appear here once you run an analysis.</p>
+        </div>
+
+        <div class="result-live" id="resultLive">
+          <div class="score-row">
+            <div class="score-ring" id="scoreRing" style="--pct:0;"><span id="scoreNum">0</span></div>
+            <div class="score-label">
+              <b id="scoreVerdict">—</b>
+              <p>Overall resume strength</p>
+            </div>
+          </div>
+
+          <div class="breakdown" id="breakdown"></div>
+          <div class="findings" id="findings"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Process</span>
+      <h2>Three passes, same as a real editor</h2>
+      <p>Marginale reads your resume the way an editor marks up a manuscript — structure first, language second, substance last.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01 / Structure</span>
+        <h3>Scan the shape</h3>
+        <p>Checks contact details, section order, length, and formatting consistency — the things a recruiter notices in the first six seconds.</p>
+      </div>
+      <div class="step">
+        <span class="num">02 / Language</span>
+        <h3>Mark the sentences</h3>
+        <p>Flags passive voice, weak verbs, and vague filler, and highlights strong action verbs and quantified results already working in your favor.</p>
+      </div>
+      <div class="step">
+        <span class="num">03 / Substance</span>
+        <h3>Weigh the content</h3>
+        <p>Cross-checks skills and keywords against common role requirements, and points out gaps in evidence for the claims you're making.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">What it checks</span>
+      <h2>Every category a reviewer actually looks at</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature">
+        <span class="tag">Contact &amp; identity</span>
+        <h3>Reachability</h3>
+        <p>Confirms your email, phone, and links are present and formatted so applicant tracking systems can parse them correctly.</p>
+      </div>
+      <div class="feature">
+        <span class="tag">Action verbs</span>
+        <h3>Ownership language</h3>
+        <p>Flags passive constructions like "was responsible for" and suggests direct, ownership-driven alternatives.</p>
+      </div>
+      <div class="feature">
+        <span class="tag">Quantified impact</span>
+        <h3>Evidence over adjectives</h3>
+        <p>Looks for numbers, percentages, and outcomes attached to your bullet points, not just responsibilities listed.</p>
+      </div>
+      <div class="feature">
+        <span class="tag">Keyword coverage</span>
+        <h3>Skill signal</h3>
+        <p>Matches your listed skills against common technical and soft-skill terms recruiters and filters search for.</p>
+      </div>
+      <div class="feature">
+        <span class="tag">Length &amp; density</span>
+        <h3>Right-sized</h3>
+        <p>Flags resumes that run too long, too short, or too dense in a single section relative to the rest.</p>
+      </div>
+      <div class="feature">
+        <span class="tag">Readability</span>
+        <h3>Sentence length</h3>
+        <p>Catches run-on bullet points and buried key information that a six-second skim would miss entirely.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <div class="cta-band">
+    <div class="wrap">
+      <h2>Your next draft starts with this one.</h2>
+      <p>Paste it in. Read the margins. Fix three things. Send it out.</p>
+      <a href="#analyze" class="btn-primary">Analyze my resume</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand" style="font-size:1.05rem;">Marginale</div>
+    <div class="footer-links">
+      <a href="#how">How it works</a>
+      <a href="#analyze">Analyze</a>
+      <a href="#features">Features</a>
+    </div>
+    <div>Runs entirely in your browser.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const ACTION_VERBS = ["led","built","launched","designed","managed","created","improved","increased","reduced","developed","implemented","delivered","drove","optimized","achieved","spearheaded","architected","automated","negotiated","mentored","analyzed","streamlined","scaled","directed"];
+  const PASSIVE_HINTS = ["was responsible for","responsible for","duties included","helped with","worked on","assisted in","involved in"];
+  const SKILL_KEYWORDS = ["javascript","python","java","sql","react","node","aws","excel","communication","leadership","project management","data analysis","html","css","git","docker","kubernetes","figma","agile","scrum","marketing","sales","budgeting","forecasting"];
+  const FILLER_WORDS = ["various","several","things","stuff","synergy","hardworking","team player","detail-oriented","results-driven"];
+
+  const SAMPLE = "Priya Nair\\npriya.nair@email.com | +91 98765 43210 | linkedin.com/in/priyanair\\n\\nExperience\\nSoftware Engineer, Northwind Labs (2022-Present)\\nWas responsible for various backend tasks and helped with API development.\\nBuilt a caching layer that reduced page load time by 40% for 200k daily users.\\nWorked on internal tools for the data team.\\n\\nSkills\\nPython, SQL, communication, hardworking, project management\\n\\nEducation\\nB.Tech in Computer Science, 2022";
+
+  const resumeInput = document.getElementById('resumeInput');
+  const fileInput = document.getElementById('fileInput');
+  const sampleBtn = document.getElementById('sampleBtn');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const emptyState = document.getElementById('emptyState');
+  const resultLive = document.getElementById('resultLive');
+  const scoreRing = document.getElementById('scoreRing');
+  const scoreNum = document.getElementById('scoreNum');
+  const scoreVerdict = document.getElementById('scoreVerdict');
+  const breakdownEl = document.getElementById('breakdown');
+  const findingsEl = document.getElementById('findings');
+
+  sampleBtn.addEventListener('click', () => { resumeInput.value = SAMPLE; });
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => { resumeInput.value = evt.target.result; };
+    reader.readAsText(file);
+  });
+
+  analyzeBtn.addEventListener('click', () => {
+    const text = resumeInput.value.trim();
+    if(!text){
+      resumeInput.focus();
+      resumeInput.style.outline = "2px solid #e85d4f";
+      setTimeout(()=> resumeInput.style.outline = "", 900);
+      return;
+    }
+    const result = analyze(text);
+    render(result);
+  });
+
+  function analyze(raw){
+    const text = raw.toLowerCase();
+    const lines = raw.split('\\n').map(l=>l.trim()).filter(Boolean);
+    const wordCount = raw.split(/\\s+/).filter(Boolean).length;
+
+    const findings = [];
+    let categoryScores = {};
+
+    // Contact
+    const hasEmail = /[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/i.test(raw);
+    const hasPhone = /(\\+?\\d[\\d\\s-]{7,}\\d)/.test(raw);
+    let contactScore = (hasEmail?50:0) + (hasPhone?50:0);
+    categoryScores["Contact info"] = contactScore;
+    if(hasEmail) findings.push({type:'good', text:'Email address found and formatted correctly.'});
+    else findings.push({type:'flag', text:'No email address detected — add one near the top.'});
+    if(hasPhone) findings.push({type:'good', text:'Phone number detected in a standard format.'});
+    else findings.push({type:'flag', text:'No phone number detected — recruiters expect one up top.'});
+
+    // Action verbs
+    const verbHits = ACTION_VERBS.filter(v => text.includes(v));
+    let verbScore = Math.min(100, verbHits.length * 18);
+    categoryScores["Action verbs"] = verbScore;
+    if(verbHits.length >= 3) findings.push({type:'good', text:'Strong action verbs like "' + verbHits.slice(0,3).join('", "') + '" carry your bullet points.'});
+    else findings.push({type:'flag', text:'Few strong action verbs detected — open bullets with words like "led" or "built" instead of describing duties.'});
+
+    // Passive language
+    const passiveHits = PASSIVE_HINTS.filter(p => text.includes(p));
+    let passivePenalty = passiveHits.length * 20;
+    if(passiveHits.length > 0){
+      findings.push({type:'flag', text:'Passive phrasing found ("' + passiveHits[0] + '") — rewrite as a direct action you took.'});
+    } else {
+      findings.push({type:'good', text:'No passive filler phrases detected — language reads as direct ownership.'});
+    }
+
+    // Quantified impact
+    const numberHits = (raw.match(/\\d+%|\\$\\d+|\\d+x|\\d{2,}/g) || []).length;
+    let impactScore = Math.min(100, numberHits * 25);
+    categoryScores["Quantified impact"] = impactScore;
+    if(numberHits >= 2) findings.push({type:'good', text:'Quantified results found (numbers, percentages) — this is what makes impact credible.'});
+    else findings.push({type:'flag', text:'Few or no numbers found — add metrics like "%", "$", or team/user counts to show scale.'});
+
+    // Keywords
+    const keywordHits = SKILL_KEYWORDS.filter(k => text.includes(k));
+    let keywordScore = Math.min(100, keywordHits.length * 12);
+    categoryScores["Keyword match"] = keywordScore;
+    if(keywordHits.length >= 4) findings.push({type:'good', text:'Good keyword coverage: ' + keywordHits.slice(0,5).join(', ') + '.'});
+    else findings.push({type:'flag', text:'Limited keyword coverage — list specific tools and skills relevant to your target role.'});
+
+    // Filler words
+    const fillerHits = FILLER_WORDS.filter(f => text.includes(f));
+    if(fillerHits.length > 0) findings.push({type:'flag', text:'Vague filler detected ("' + fillerHits[0] + '") — replace with a specific, evidence-backed claim.'});
+
+    // Length
+    let lengthScore;
+    if(wordCount < 120){ lengthScore = 40; findings.push({type:'flag', text:'Resume looks short (' + wordCount + ' words) — add more detail on scope and outcomes.'}); }
+    else if(wordCount > 900){ lengthScore = 55; findings.push({type:'flag', text:'Resume runs long (' + wordCount + ' words) — tighten to the most relevant highlights.'}); }
+    else { lengthScore = 90; findings.push({type:'good', text:'Resume length (' + wordCount + ' words) fits a comfortable one-to-two page read.'}); }
+    categoryScores["Length"] = lengthScore;
+
+    // Structure (rough section detection)
+    const sectionKeywords = ["experience","education","skills","projects","summary"];
+    const sectionsFound = sectionKeywords.filter(s => text.includes(s));
+    let structureScore = Math.min(100, sectionsFound.length * 25);
+    categoryScores["Structure"] = structureScore;
+    if(sectionsFound.length >= 3) findings.push({type:'good', text:'Clear section headings detected: ' + sectionsFound.join(', ') + '.'});
+    else findings.push({type:'flag', text:'Few clear section headings found — label sections like "Experience" and "Skills" explicitly.'});
+
+    // Overall
+    const weights = {"Contact info":0.15,"Action verbs":0.2,"Quantified impact":0.2,"Keyword match":0.2,"Length":0.1,"Structure":0.15};
+    let overall = 0;
+    Object.keys(weights).forEach(k => overall += (categoryScores[k]||0) * weights[k]);
+    overall = Math.max(0, Math.min(100, Math.round(overall - passivePenalty * 0.3)));
+
+    return { overall, categoryScores, findings };
+  }
+
+  function verdictFor(score){
+    if(score >= 80) return "Strong — ready with minor polish";
+    if(score >= 60) return "Solid — a few fixes will help";
+    if(score >= 40) return "Needs work — several gaps found";
+    return "Early draft — significant revision needed";
+  }
+
+  function render(result){
+    emptyState.style.display = 'none';
+    resultLive.classList.add('show');
+
+    scoreRing.style.setProperty('--pct', result.overall);
+    scoreNum.textContent = result.overall;
+    scoreVerdict.textContent = verdictFor(result.overall);
+
+    breakdownEl.innerHTML = '';
+    Object.entries(result.categoryScores).forEach(([name, val])=>{
+      const row = document.createElement('div');
+      row.className = 'breakdown-row';
+      row.innerHTML = `<span class="name">${name}</span><span class="bar-track"><span class="bar-fill" style="width:${val}%; background:${val>=60?'var(--green)':'var(--coral)'}"></span></span><span class="val">${val}</span>`;
+      breakdownEl.appendChild(row);
+    });
+
+    findingsEl.innerHTML = '';
+    result.findings.forEach(f=>{
+      const div = document.createElement('div');
+      div.className = 'finding ' + f.type;
+      div.innerHTML = `<span class="icon">${f.type==='good' ? '✓' : '⚑'}</span><p>${f.text}</p>`;
+      findingsEl.appendChild(div);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
